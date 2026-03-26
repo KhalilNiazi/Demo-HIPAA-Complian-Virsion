@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediInvoice — Healthcare Invoicing Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --primary: #1a56db;
+    --primary-dark: #1340a8;
+    --primary-light: #e8f0fe;
+    --success: #0e9f6e;
+    --success-light: #e6f9f3;
+    --warning: #f59e0b;
+    --warning-light: #fef9ec;
+    --danger: #e02424;
+    --danger-light: #fde8e8;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --sidebar-w: 240px;
+    --header-h: 60px;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--gray-50); color:var(--gray-800); font-size:14px; }
+
+  /* LOGIN */
+  #loginScreen {
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #1a56db 100%);
+  }
+  .login-box {
+    background:#fff; border-radius:16px; padding:40px; width:100%; max-width:420px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  }
+  .login-logo { display:flex; align-items:center; gap:10px; margin-bottom:28px; }
+  .login-logo .logo-icon {
+    width:40px; height:40px; background:var(--primary); border-radius:10px;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px;
+  }
+  .login-logo span { font-size:20px; font-weight:700; color:var(--gray-900); }
+  .login-box h2 { font-size:22px; font-weight:700; margin-bottom:6px; }
+  .login-box p { color:var(--gray-500); margin-bottom:28px; font-size:13px; }
+  .form-group { margin-bottom:16px; }
+  .form-group label { display:block; font-size:12px; font-weight:600; color:var(--gray-600); margin-bottom:6px; text-transform:uppercase; letter-spacing:.5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width:100%; padding:10px 14px; border:1.5px solid var(--gray-200); border-radius:8px;
+    font-family:inherit; font-size:14px; color:var(--gray-800); background:#fff;
+    transition:border .2s; outline:none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--primary); }
+  .btn {
+    display:inline-flex; align-items:center; gap:8px; padding:10px 20px;
+    border-radius:8px; font-family:inherit; font-size:14px; font-weight:600;
+    cursor:pointer; border:none; transition:all .2s;
+  }
+  .btn-primary { background:var(--primary); color:#fff; }
+  .btn-primary:hover { background:var(--primary-dark); }
+  .btn-outline { background:#fff; color:var(--gray-700); border:1.5px solid var(--gray-200); }
+  .btn-outline:hover { background:var(--gray-50); border-color:var(--gray-300); }
+  .btn-success { background:var(--success); color:#fff; }
+  .btn-success:hover { background:#0a7d56; }
+  .btn-danger { background:var(--danger); color:#fff; }
+  .btn-sm { padding:7px 14px; font-size:12px; }
+  .btn-full { width:100%; justify-content:center; padding:12px; }
+  .demo-btn {
+    width:100%; margin-top:10px; padding:11px; border-radius:8px; border:1.5px dashed var(--primary);
+    background:var(--primary-light); color:var(--primary); font-family:inherit; font-size:14px;
+    font-weight:600; cursor:pointer; transition:all .2s;
+  }
+  .demo-btn:hover { background:#dbeafe; }
+  .hipaa-badge {
+    display:inline-flex; align-items:center; gap:5px; background:var(--success-light);
+    color:var(--success); font-size:11px; font-weight:600; padding:4px 10px;
+    border-radius:20px; margin-top:20px;
+  }
+
+  /* APP LAYOUT */
+  #appScreen { display:none; min-height:100vh; }
+  .sidebar {
+    position:fixed; left:0; top:0; bottom:0; width:var(--sidebar-w);
+    background:#0f172a; color:#fff; display:flex; flex-direction:column; z-index:100;
+  }
+  .sidebar-logo {
+    padding:18px 20px; display:flex; align-items:center; gap:10px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-logo .logo-icon {
+    width:34px; height:34px; background:var(--primary); border-radius:8px;
+    display:flex; align-items:center; justify-content:center; font-size:16px;
+  }
+  .sidebar-logo span { font-size:16px; font-weight:700; }
+  .sidebar-nav { flex:1; padding:12px 0; overflow-y:auto; }
+  .nav-section { padding:10px 16px 4px; font-size:10px; font-weight:700; color:rgba(255,255,255,0.3); text-transform:uppercase; letter-spacing:1px; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px; padding:9px 20px;
+    color:rgba(255,255,255,0.6); cursor:pointer; transition:all .2s;
+    border-left:3px solid transparent; font-size:13px; font-weight:500;
+  }
+  .nav-item:hover { color:#fff; background:rgba(255,255,255,0.05); }
+  .nav-item.active { color:#fff; background:rgba(26,86,219,0.2); border-left-color:var(--primary); }
+  .nav-item .icon { font-size:16px; width:20px; text-align:center; }
+  .sidebar-footer {
+    padding:16px 20px; border-top:1px solid rgba(255,255,255,0.08);
+    display:flex; align-items:center; gap:10px;
+  }
+  .avatar {
+    width:32px; height:32px; border-radius:50%; background:var(--primary);
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; flex-shrink:0;
+  }
+  .sidebar-footer .info { flex:1; min-width:0; }
+  .sidebar-footer .name { font-size:12px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sidebar-footer .role { font-size:10px; color:rgba(255,255,255,0.4); }
+
+  /* HEADER */
+  .header {
+    position:fixed; left:var(--sidebar-w); right:0; top:0; height:var(--header-h);
+    background:#fff; border-bottom:1px solid var(--gray-200); display:flex;
+    align-items:center; justify-content:space-between; padding:0 24px; z-index:99;
+  }
+  .header-title { font-size:16px; font-weight:700; color:var(--gray-900); }
+  .header-right { display:flex; align-items:center; gap:12px; }
+  .badge {
+    display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px;
+    font-size:11px; font-weight:600;
+  }
+  .badge-success { background:var(--success-light); color:var(--success); }
+  .badge-warning { background:var(--warning-light); color:var(--warning); }
+  .badge-danger { background:var(--danger-light); color:var(--danger); }
+  .badge-primary { background:var(--primary-light); color:var(--primary); }
+  .badge-gray { background:var(--gray-100); color:var(--gray-600); }
+
+  /* MAIN */
+  .main { margin-left:var(--sidebar-w); margin-top:var(--header-h); padding:24px; min-height:calc(100vh - var(--header-h)); }
+
+  /* CARDS */
+  .card { background:#fff; border-radius:var(--radius); border:1px solid var(--gray-200); box-shadow:var(--shadow); }
+  .card-header { padding:16px 20px; border-bottom:1px solid var(--gray-100); display:flex; align-items:center; justify-content:space-between; }
+  .card-title { font-size:14px; font-weight:700; color:var(--gray-900); }
+  .card-body { padding:20px; }
+
+  /* STAT CARDS */
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+  .stat-card { background:#fff; border-radius:var(--radius); border:1px solid var(--gray-200); padding:18px 20px; }
+  .stat-label { font-size:11px; font-weight:600; color:var(--gray-500); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
+  .stat-value { font-size:26px; font-weight:700; color:var(--gray-900); margin-bottom:4px; font-variant-numeric:tabular-nums; }
+  .stat-sub { font-size:11px; color:var(--gray-400); }
+  .stat-icon { float:right; font-size:28px; margin-top:-4px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th { padding:10px 16px; text-align:left; font-size:11px; font-weight:700; color:var(--gray-500); text-transform:uppercase; letter-spacing:.5px; background:var(--gray-50); border-bottom:1px solid var(--gray-200); }
+  td { padding:12px 16px; border-bottom:1px solid var(--gray-100); font-size:13px; color:var(--gray-700); }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:var(--gray-50); }
+  .late-row td { background:#fff5f5; }
+
+  /* FORM */
+  .form-row { display:grid; gap:16px; }
+  .form-row.cols-2 { grid-template-columns:1fr 1fr; }
+  .form-row.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+  .form-row.cols-4 { grid-template-columns:1fr 1fr 1fr 1fr; }
+
+  /* INVOICE ITEMS TABLE */
+  .items-table { width:100%; border-collapse:collapse; margin-top:12px; }
+  .items-table th { padding:8px 10px; background:var(--gray-800); color:#fff; font-size:11px; font-weight:600; text-align:left; }
+  .items-table td { padding:8px 10px; border-bottom:1px solid var(--gray-200); }
+  .items-table input, .items-table select { padding:6px 8px; border:1px solid var(--gray-200); border-radius:6px; font-size:12px; width:100%; font-family:inherit; }
+  .items-table .calc { background:var(--gray-50); color:var(--primary); font-weight:600; font-size:12px; padding:7px 8px; border-radius:6px; text-align:center; }
+
+  /* PAGE SECTIONS */
+  .page { display:none; }
+  .page.active { display:block; }
+  .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+  .page-title { font-size:20px; font-weight:700; color:var(--gray-900); }
+  .page-sub { font-size:13px; color:var(--gray-500); margin-top:2px; }
+
+  /* ACTIVITY */
+  .activity-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--gray-100); }
+  .activity-item:last-child { border-bottom:none; }
+  .activity-dot { width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+  .activity-text { font-size:13px; color:var(--gray-700); }
+  .activity-time { font-size:11px; color:var(--gray-400); margin-top:2px; }
+
+  /* CHART BARS */
+  .chart { display:flex; align-items:flex-end; gap:8px; height:120px; margin-top:12px; }
+  .bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end; }
+  .bar { width:100%; border-radius:4px 4px 0 0; background:var(--primary); opacity:.8; transition:opacity .2s; min-height:4px; }
+  .bar:hover { opacity:1; }
+  .bar-label { font-size:10px; color:var(--gray-400); font-weight:500; }
+
+  /* MODAL */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200; align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:#fff; border-radius:14px; width:90%; max-width:700px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.2); }
+  .modal-header { padding:20px 24px; border-bottom:1px solid var(--gray-100); display:flex; align-items:center; justify-content:space-between; }
+  .modal-title { font-size:16px; font-weight:700; }
+  .modal-close { background:none; border:none; font-size:20px; cursor:pointer; color:var(--gray-400); padding:4px; border-radius:6px; }
+  .modal-close:hover { background:var(--gray-100); color:var(--gray-700); }
+  .modal-body { padding:24px; }
+  .modal-footer { padding:16px 24px; border-top:1px solid var(--gray-100); display:flex; gap:10px; justify-content:flex-end; }
+
+  /* PAYMENT REQUEST */
+  .pr-document { border:2px solid var(--gray-200); border-radius:8px; padding:24px; background:#fff; font-size:13px; }
+  .pr-title { text-align:center; font-size:16px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:20px; padding-bottom:12px; border-bottom:2px solid var(--gray-800); }
+  .pr-field { display:flex; gap:8px; margin-bottom:10px; }
+  .pr-field label { font-weight:600; min-width:160px; color:var(--gray-600); }
+  .pr-field span { color:var(--gray-900); }
+  .pr-table { width:100%; border-collapse:collapse; margin:16px 0; }
+  .pr-table th { padding:8px 12px; background:var(--gray-800); color:#fff; text-align:left; font-size:12px; }
+  .pr-table td { padding:8px 12px; border:1px solid var(--gray-300); font-size:12px; }
+  .pr-total { text-align:right; font-weight:700; font-size:14px; margin-top:8px; }
+  .sign-line { border-top:1.5px solid var(--gray-800); margin-top:30px; padding-top:6px; font-size:11px; color:var(--gray-500); }
+
+  /* FOOTER */
+  .app-footer {
+    margin-left:var(--sidebar-w); background:#fff; border-top:1px solid var(--gray-200);
+    padding:10px 24px; display:flex; align-items:center; justify-content:space-between;
+    font-size:11px; color:var(--gray-400);
+  }
+  .hipaa-footer { display:flex; align-items:center; gap:5px; color:var(--success); font-weight:600; }
+
+  /* NOTIFICATION */
+  .toast {
+    position:fixed; bottom:24px; right:24px; background:var(--gray-900); color:#fff;
+    padding:12px 20px; border-radius:10px; font-size:13px; font-weight:500;
+    z-index:999; transform:translateY(80px); opacity:0; transition:all .3s;
+    display:flex; align-items:center; gap:8px;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  .divider { height:1px; background:var(--gray-100); margin:20px 0; }
+  .text-muted { color:var(--gray-400); font-size:12px; }
+  .fw-600 { font-weight:600; }
+  .color-success { color:var(--success); }
+  .color-danger { color:var(--danger); }
+  .color-primary { color:var(--primary); }
+
+  @media(max-width:768px) {
+    .stats-grid { grid-template-columns:1fr 1fr; }
+    .form-row.cols-3, .form-row.cols-4 { grid-template-columns:1fr 1fr; }
+    .sidebar { transform:translateX(-100%); }
+    .main, .header, .app-footer { margin-left:0; left:0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">🏥</div>
+      <span>MediInvoice</span>
+    </div>
+    <h2>Welcome back</h2>
+    <p>Sign in to your healthcare invoicing platform</p>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" value="admin@mediinvoice.com" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" value="••••••••" />
+    </div>
+    <button class="btn btn-primary btn-full" onclick="login()">Sign In</button>
+    <button class="demo-btn" onclick="login()">🚀 Login as Demo User</button>
+    <div style="text-align:center;">
+      <span class="hipaa-badge">🔒 HIPAA Compliant Platform</span>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏥</div>
+      <span>MediInvoice</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span> Dashboard</div>
+      <div class="nav-section">Management</div>
+      <div class="nav-item" onclick="showPage('providers',this)"><span class="icon">👤</span> Providers</div>
+      <div class="nav-item" onclick="showPage('clients',this)"><span class="icon">🏠</span> Clients</div>
+      <div class="nav-section">Billing</div>
+      <div class="nav-item" onclick="showPage('invoices',this)"><span class="icon">🧾</span> Invoices</div>
+      <div class="nav-item" onclick="showPage('reports',this)"><span class="icon">📄</span> Reports</div>
+      <div class="nav-section">System</div>
+      <div class="nav-item" onclick="showPage('settings',this)"><span class="icon">⚙️</span> Settings</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar">EA</div>
+      <div class="info">
+        <div class="name">Esiatta Admin</div>
+        <div class="role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-title" id="headerTitle">Dashboard</div>
+    <div class="header-right">
+      <span class="badge badge-success">🔒 HIPAA Compliant</span>
+      <span class="badge badge-primary">Admin Access</span>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Overview of all invoicing activity</div>
+        </div>
+        <button class="btn btn-primary" onclick="showPage('invoices'); openCreateInvoice()">+ Create Invoice</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Invoices</div>
+          <span class="stat-icon">🧾</span>
+          <div class="stat-value">24</div>
+          <div class="stat-sub">All time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Paid</div>
+          <span class="stat-icon">✅</span>
+          <div class="stat-value color-success">18</div>
+          <div class="stat-sub">$2,847.60 collected</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Unpaid</div>
+          <span class="stat-icon">⏳</span>
+          <div class="stat-value color-danger">4</div>
+          <div class="stat-sub">$612.40 pending</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Draft</div>
+          <span class="stat-icon">📝</span>
+          <div class="stat-value" style="color:var(--warning)">2</div>
+          <div class="stat-sub">Not yet sent</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:20px;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Monthly Invoice Summary</span>
+            <span class="text-muted">2025</span>
+          </div>
+          <div class="card-body">
+            <div class="chart">
+              <div class="bar-wrap"><div class="bar" style="height:40%"></div><div class="bar-label">Jan</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:60%"></div><div class="bar-label">Feb</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:45%"></div><div class="bar-label">Mar</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:75%"></div><div class="bar-label">Apr</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:55%"></div><div class="bar-label">May</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:90%"></div><div class="bar-label">Jun</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:70%"></div><div class="bar-label">Jul</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:100%"></div><div class="bar-label">Aug</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Activity</span></div>
+          <div class="card-body" style="padding:12px 20px;">
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--success)"></div>
+              <div><div class="activity-text">Invoice INV-2025-8-1 marked as <strong>Paid</strong></div><div class="activity-time">2 hours ago</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--primary)"></div>
+              <div><div class="activity-text">Ismail Client signed payment request</div><div class="activity-time">5 hours ago</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--warning)"></div>
+              <div><div class="activity-text">New invoice INV-2025-8-2 created</div><div class="activity-time">Yesterday</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--danger)"></div>
+              <div><div class="activity-text">INV-2025-7-3 overdue — follow up needed</div><div class="activity-time">3 days ago</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROVIDERS -->
+    <div class="page" id="page-providers">
+      <div class="page-header">
+        <div><div class="page-title">Providers</div><div class="page-sub">Manage all service providers</div></div>
+        <button class="btn btn-primary" onclick="showToast('Provider form opened!')">+ Add Provider</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">All Providers</span><span class="text-muted">2 providers</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Address</th><th>Rate/Hour</th><th>Dept #</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="fw-600">Joe Provider</td>
+                <td>kwesi@anystreet.com</td>
+                <td>123 Any Street, Maryland, MD 20000</td>
+                <td class="color-primary fw-600">$7.30</td>
+                <td><span class="badge badge-gray">24C5</span></td>
+                <td><span class="badge badge-success">Active</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="showToast('Editing Joe Provider')">Edit</button></td>
+              </tr>
+              <tr>
+                <td class="fw-600">Maria Williams</td>
+                <td>maria@careservices.com</td>
+                <td>456 Oak Ave, Baltimore, MD 21201</td>
+                <td class="color-primary fw-600">$8.50</td>
+                <td><span class="badge badge-gray">31A2</span></td>
+                <td><span class="badge badge-success">Active</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="showToast('Editing Maria Williams')">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="page" id="page-clients">
+      <div class="page-header">
+        <div><div class="page-title">Clients</div><div class="page-sub">Manage all client profiles</div></div>
+        <button class="btn btn-primary" onclick="showToast('Client form opened!')">+ Add Client</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">All Clients</span><span class="text-muted">3 clients</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Address</th><th>Dept #</th><th>Assigned Provider</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="fw-600">Ismail Client</td>
+                <td>ismail@email.com</td>
+                <td>789 Main St, Rockville, MD 20850</td>
+                <td><span class="badge badge-gray">24C5</span></td>
+                <td>Joe Provider</td>
+                <td><button class="btn btn-outline btn-sm" onclick="showToast('Viewing Ismail Client')">View</button></td>
+              </tr>
+              <tr>
+                <td class="fw-600">Sarah Johnson</td>
+                <td>sarah.j@email.com</td>
+                <td>321 Elm St, Gaithersburg, MD 20877</td>
+                <td><span class="badge badge-gray">31A2</span></td>
+                <td>Maria Williams</td>
+                <td><button class="btn btn-outline btn-sm" onclick="showToast('Viewing Sarah Johnson')">View</button></td>
+              </tr>
+              <tr>
+                <td class="fw-600">Robert Davis</td>
+                <td>rdavis@email.com</td>
+                <td>654 Pine Ave, Silver Spring, MD 20901</td>
+                <td><span class="badge badge-gray">24C5</span></td>
+                <td>Joe Provider</td>
+                <td><button class="btn btn-outline btn-sm" onclick="showToast('Viewing Robert Davis')">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVOICES -->
+    <div class="page" id="page-invoices">
+      <div class="page-header">
+        <div><div class="page-title">Invoices</div><div class="page-sub">Track and manage all invoices</div></div>
+        <button class="btn btn-primary" onclick="openCreateInvoice()">+ Create Invoice</button>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-body" style="padding:14px 20px;">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <select style="padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-family:inherit;font-size:13px;outline:none;">
+              <option>All Status</option><option>Draft</option><option>Sent</option><option>Paid</option><option>Unpaid</option>
+            </select>
+            <select style="padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-family:inherit;font-size:13px;outline:none;">
+              <option>All Providers</option><option>Joe Provider</option><option>Maria Williams</option>
+            </select>
+            <select style="padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-family:inherit;font-size:13px;outline:none;">
+              <option>All Months</option><option>August 2025</option><option>July 2025</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Invoice #</th><th>Provider</th><th>Client</th><th>Month</th><th>Total Hours</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="fw-600 color-primary">INV-2025-8-1</td>
+                <td>Joe Provider</td>
+                <td>Ismail Client</td>
+                <td>Aug 2025</td>
+                <td>5.25 hrs</td>
+                <td class="fw-600">$38.33</td>
+                <td><span class="badge badge-success">Paid</span></td>
+                <td style="display:flex;gap:6px;">
+                  <button class="btn btn-outline btn-sm" onclick="openPaymentRequest()">View PR</button>
+                  <button class="btn btn-outline btn-sm" onclick="showToast('PDF downloaded!')">PDF</button>
+                </td>
+              </tr>
+              <tr class="late-row">
+                <td class="fw-600 color-primary">INV-2025-8-2</td>
+                <td>Joe Provider</td>
+                <td>Robert Davis</td>
+                <td>Aug 2025</td>
+                <td>3.75 hrs</td>
+                <td class="fw-600">$27.38</td>
+                <td><span class="badge badge-warning">Sent</span></td>
+                <td style="display:flex;gap:6px;">
+                  <button class="btn btn-outline btn-sm" onclick="showToast('Viewing invoice')">View</button>
+                  <button class="btn btn-outline btn-sm" onclick="showToast('PDF downloaded!')">PDF</button>
+                </td>
+              </tr>
+              <tr>
+                <td class="fw-600 color-primary">INV-2025-7-3</td>
+                <td>Maria Williams</td>
+                <td>Sarah Johnson</td>
+                <td>Jul 2025</td>
+                <td>8.00 hrs</td>
+                <td class="fw-600">$68.00</td>
+                <td><span class="badge badge-danger">Unpaid</span></td>
+                <td style="display:flex;gap:6px;">
+                  <button class="btn btn-outline btn-sm" onclick="showToast('Reminder sent!')">Remind</button>
+                  <button class="btn btn-outline btn-sm" onclick="showToast('PDF downloaded!')">PDF</button>
+                </td>
+              </tr>
+              <tr>
+                <td class="fw-600 color-primary">INV-2025-7-1</td>
+                <td>Joe Provider</td>
+                <td>Ismail Client</td>
+                <td>Jul 2025</td>
+                <td>6.50 hrs</td>
+                <td class="fw-600">$47.45</td>
+                <td><span class="badge badge-gray">Draft</span></td>
+                <td style="display:flex;gap:6px;">
+                  <button class="btn btn-primary btn-sm" onclick="showToast('Invoice sent!')">Send</button>
+                  <button class="btn btn-outline btn-sm" onclick="showToast('Editing invoice')">Edit</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--gray-400);display:flex;gap:16px;">
+        <span>🔴 Red background = Late entry</span>
+        <span>🟢 Green badge = Paid</span>
+        <span>🟡 Yellow badge = Sent / Pending</span>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <div><div class="page-title">Reports</div><div class="page-sub">Download and email invoicing reports</div></div>
+        <button class="btn btn-primary" onclick="showToast('Exporting all reports...')">Export All</button>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-body" style="padding:14px 20px;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <select style="padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-family:inherit;font-size:13px;outline:none;"><option>All Providers</option><option>Joe Provider</option><option>Maria Williams</option></select>
+            <select style="padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-family:inherit;font-size:13px;outline:none;"><option>All Clients</option><option>Ismail Client</option><option>Sarah Johnson</option></select>
+            <input type="month" style="padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-family:inherit;font-size:13px;outline:none;" value="2025-08"/>
+            <button class="btn btn-outline" onclick="showToast('Filters applied!')">Apply Filters</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Report Results</span><span class="text-muted">4 records</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Invoice #</th><th>Provider</th><th>Client</th><th>Period</th><th>Hours</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td class="fw-600">INV-2025-8-1</td><td>Joe Provider</td><td>Ismail Client</td><td>Aug 2025</td><td>5.25</td><td class="fw-600">$38.33</td><td><span class="badge badge-success">Paid</span></td><td style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="showToast('PDF downloaded!')">📄 PDF</button><button class="btn btn-outline btn-sm" onclick="showToast('Report emailed!')">📧 Email</button></td></tr>
+              <tr><td class="fw-600">INV-2025-8-2</td><td>Joe Provider</td><td>Robert Davis</td><td>Aug 2025</td><td>3.75</td><td class="fw-600">$27.38</td><td><span class="badge badge-warning">Sent</span></td><td style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="showToast('PDF downloaded!')">📄 PDF</button><button class="btn btn-outline btn-sm" onclick="showToast('Report emailed!')">📧 Email</button></td></tr>
+              <tr><td class="fw-600">INV-2025-7-3</td><td>Maria Williams</td><td>Sarah Johnson</td><td>Jul 2025</td><td>8.00</td><td class="fw-600">$68.00</td><td><span class="badge badge-danger">Unpaid</span></td><td style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="showToast('PDF downloaded!')">📄 PDF</button><button class="btn btn-outline btn-sm" onclick="showToast('Report emailed!')">📧 Email</button></td></tr>
+              <tr><td class="fw-600">INV-2025-7-1</td><td>Joe Provider</td><td>Ismail Client</td><td>Jul 2025</td><td>6.50</td><td class="fw-600">$47.45</td><td><span class="badge badge-gray">Draft</span></td><td style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm" onclick="showToast('PDF downloaded!')">📄 PDF</button><button class="btn btn-outline btn-sm" onclick="showToast('Report emailed!')">📧 Email</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div><div class="page-title">Settings</div><div class="page-sub">Manage your account and preferences</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Admin Profile</span></div>
+          <div class="card-body">
+            <div class="form-group"><label>Full Name</label><input value="Esiatta Admin"/></div>
+            <div class="form-group"><label>Email</label><input value="admin@mediinvoice.com"/></div>
+            <div class="form-group"><label>Organization</label><input value="MediCare Services LLC"/></div>
+            <button class="btn btn-primary" onclick="showToast('Profile saved!')">Save Changes</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Default Rates & Dept</span></div>
+          <div class="card-body">
+            <div class="form-group"><label>Default Rate per Hour ($)</label><input value="7.30" type="number"/></div>
+            <div class="form-group"><label>Default Dept Number</label><input value="24C5"/></div>
+            <div class="form-group"><label>Invoice Prefix</label><input value="INV"/></div>
+            <button class="btn btn-primary" onclick="showToast('Settings saved!')">Save Changes</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">User Roles & Access</span></div>
+          <div class="card-body">
+            <div class="form-group"><label>Role</label>
+              <select><option>Super Admin</option><option>Provider</option><option>Client</option></select>
+            </div>
+            <div class="form-group"><label>Data Isolation</label>
+              <select><option>Per Provider (Multi-tenant)</option><option>Shared</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('Role settings saved!')">Save Changes</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Email Notifications</span></div>
+          <div class="card-body">
+            <div class="form-group"><label>Notification Email</label><input value="admin@mediinvoice.com"/></div>
+            <div class="form-group"><label>Invoice Sent Alert</label>
+              <select><option>Enabled</option><option>Disabled</option></select>
+            </div>
+            <div class="form-group"><label>Payment Received Alert</label>
+              <select><option>Enabled</option><option>Disabled</option></select>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('Notification settings saved!')">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main -->
+
+  <!-- FOOTER -->
+  <div class="app-footer">
+    <span>© 2025 MediInvoice — Healthcare Invoicing Platform</span>
+    <span class="hipaa-footer">🔒 HIPAA Compliant · Secure Data Isolation · All data encrypted</span>
+  </div>
+</div>
+
+<!-- CREATE INVOICE MODAL -->
+<div class="modal-overlay" id="createInvoiceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Create New Invoice</span>
+      <button class="modal-close" onclick="closeModal('createInvoiceModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row cols-2" style="margin-bottom:16px;">
+        <div class="form-group"><label>Provider</label>
+          <select><option>Joe Provider — $7.30/hr</option><option>Maria Williams — $8.50/hr</option></select>
+        </div>
+        <div class="form-group"><label>Client</label>
+          <select><option>Ismail Client</option><option>Robert Davis</option><option>Sarah Johnson</option></select>
+        </div>
+      </div>
+      <div class="form-row cols-2" style="margin-bottom:16px;">
+        <div class="form-group"><label>Month</label>
+          <select><option>August 2025</option><option>September 2025</option></select>
+        </div>
+        <div class="form-group"><label>Service Type</label>
+          <select><option>Brokering</option><option>Counseling</option><option>Support Services</option></select>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--gray-700);">Service Entries</div>
+      <table class="items-table" id="itemsTable">
+        <thead><tr><th>Date</th><th>Start Time</th><th>End Time</th><th>Hours</th><th>Description</th><th></th></tr></thead>
+        <tbody id="itemsBody">
+          <tr>
+            <td><input type="date" value="2025-08-14" onchange="calcHours(this)"/></td>
+            <td><input type="time" value="10:00" onchange="calcHours(this)"/></td>
+            <td><input type="time" value="11:00" onchange="calcHours(this)"/></td>
+            <td><div class="calc" id="hours_0">1.00</div></td>
+            <td><input type="text" value="Meeting with Client and Family — SDS enrollment"/></td>
+            <td><button onclick="removeRow(this)" style="background:none;border:none;cursor:pointer;color:var(--danger);font-size:16px;">✕</button></td>
+          </tr>
+          <tr>
+            <td><input type="date" value="2025-08-28" onchange="calcHours(this)"/></td>
+            <td><input type="time" value="12:00" onchange="calcHours(this)"/></td>
+            <td><input type="time" value="14:00" onchange="calcHours(this)"/></td>
+            <td><div class="calc" id="hours_1">2.00</div></td>
+            <td><input type="text" value="Enrollment meeting Participant's mom and FMCS"/></td>
+            <td><button onclick="removeRow(this)" style="background:none;border:none;cursor:pointer;color:var(--danger);font-size:16px;">✕</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;">
+        <button class="btn btn-outline btn-sm" onclick="addRow()">+ Add Row</button>
+        <span class="text-muted">Hours auto-calculated by quarter hour</span>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:flex-end;gap:20px;align-items:center;">
+        <div style="text-align:right;">
+          <div class="text-muted">Rate: $7.30/hour</div>
+          <div style="font-size:18px;font-weight:700;color:var(--primary);" id="invoiceTotal">Total: $21.90</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="saveInvoice('draft')">Save as Draft</button>
+      <button class="btn btn-primary" onclick="saveInvoice('send')">Send Invoice</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT REQUEST MODAL -->
+<div class="modal-overlay" id="paymentRequestModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Payment Request Form</span>
+      <button class="modal-close" onclick="closeModal('paymentRequestModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="pr-document">
+        <div class="pr-title">Payment Request Form</div>
+        <div class="pr-field"><label>Employer Name:</label><span>Ismail Client</span></div>
+        <div class="pr-field"><label>Dept #:</label><span>24C5</span></div>
+        <div class="pr-field"><label>Vendor/Business Name:</label><span>Joe Provider</span></div>
+        <div class="pr-field"><label>Vendor Mailing Address:</label><span>123 Any Street, Maryland, MD 20000</span></div>
+        <div class="pr-field"><label>Vendor Email:</label><span>kwesi@anystreet.com</span></div>
+        <table class="pr-table">
+          <thead><tr><th>Service Code/Description</th><th>Dates of Service</th><th>Amount Due</th></tr></thead>
+          <tbody>
+            <tr><td>Brokering</td><td>08/14, 08/28, 08/29 — 2025</td><td>$38.33</td></tr>
+          </tbody>
+        </table>
+        <div class="pr-total">Total Amount Due for Invoice: $38.33</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;">
+          <div><div class="sign-line">Employer/Authorized Rep Signature<br><span style="color:var(--primary);font-style:italic;">Ismail Client [e-signed ✓]</span></div></div>
+          <div><div class="sign-line">Broker/Provider Signature</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="showToast('PDF downloaded!')">📄 Download PDF</button>
+      <button class="btn btn-outline" onclick="showToast('Report emailed!')">📧 Email Report</button>
+      <button class="btn btn-success" onclick="showToast('Sent for e-signature!');closeModal('paymentRequestModal')">✉️ Send for E-Signature</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  function login() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+  }
+
+  function showPage(name, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+    else {
+      document.querySelectorAll('.nav-item').forEach(n => {
+        if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + name + "'")) n.classList.add('active');
+      });
+    }
+    const titles = { dashboard:'Dashboard', providers:'Providers', clients:'Clients', invoices:'Invoices', reports:'Reports', settings:'Settings' };
+    document.getElementById('headerTitle').textContent = titles[name] || name;
+  }
+
+  function openCreateInvoice() { document.getElementById('createInvoiceModal').classList.add('open'); }
+  function openPaymentRequest() { document.getElementById('paymentRequestModal').classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  let rowCount = 2;
+  function addRow() {
+    const tbody = document.getElementById('itemsBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="date" onchange="calcHours(this)"/></td>
+      <td><input type="time" value="09:00" onchange="calcHours(this)"/></td>
+      <td><input type="time" value="10:00" onchange="calcHours(this)"/></td>
+      <td><div class="calc" id="hours_${rowCount}">1.00</div></td>
+      <td><input type="text" placeholder="Service description"/></td>
+      <td><button onclick="removeRow(this)" style="background:none;border:none;cursor:pointer;color:var(--danger);font-size:16px;">✕</button></td>`;
+    tbody.appendChild(tr);
+    rowCount++;
+    updateTotal();
+  }
+
+  function removeRow(btn) {
+    btn.closest('tr').remove();
+    updateTotal();
+  }
+
+  function calcHours(input) {
+    const row = input.closest('tr');
+    const times = row.querySelectorAll('input[type=time]');
+    if (times.length >= 2) {
+      const [sh, sm] = times[0].value.split(':').map(Number);
+      const [eh, em] = times[1].value.split(':').map(Number);
+      let mins = (eh * 60 + em) - (sh * 60 + sm);
+      if (mins < 0) mins = 0;
+      const hrs = Math.round(mins / 15) * 0.25;
+      const calcDiv = row.querySelector('.calc');
+      if (calcDiv) calcDiv.textContent = hrs.toFixed(2);
+    }
+    updateTotal();
+  }
+
+  function updateTotal() {
+    let total = 0;
+    document.querySelectorAll('#itemsBody .calc').forEach(d => { total += parseFloat(d.textContent) || 0; });
+    const amt = (total * 7.30).toFixed(2);
+    document.getElementById('invoiceTotal').textContent = `Total: $${amt}`;
+  }
+
+  function saveInvoice(type) {
+    closeModal('createInvoiceModal');
+    showToast(type === 'draft' ? '✅ Invoice saved as Draft!' : '✅ Invoice sent successfully!');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+  });
+</script>
+</body>
+</html>
